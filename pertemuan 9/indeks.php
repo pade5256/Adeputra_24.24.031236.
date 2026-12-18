@@ -1,17 +1,18 @@
-<?php
-// LAB 9 — Exception Handling
 
-// 1. Custom Exception untuk nilai siswa
+<?php
+
+// LAB 9 — Exception
+
+// 1. Custom Exception
 class NilaiTidakValidException extends Exception
 {
 }
 
-// 2. Custom Exception untuk saldo rekening
 class SaldoTidakCukupException extends Exception
 {
 }
 
-// 3. Class Siswa
+// 2. Class Siswa
 class Siswa
 {
     private int $nilai = 0;
@@ -33,7 +34,7 @@ class Siswa
     }
 }
 
-// 4. Class Rekening
+// 3. Class Rekening
 class Rekening
 {
     public function __construct(private float $saldo)
@@ -42,15 +43,9 @@ class Rekening
 
     public function tarik(float $jumlah): void
     {
-        if ($jumlah <= 0) {
-            throw new InvalidArgumentException(
-                "Jumlah penarikan harus lebih dari 0."
-            );
-        }
-
         if ($jumlah > $this->saldo) {
             throw new SaldoTidakCukupException(
-                "Saldo Rp{$this->saldo} tidak cukup untuk penarikan Rp{$jumlah}."
+                "Saldo tidak cukup untuk melakukan penarikan."
             );
         }
 
@@ -63,24 +58,22 @@ class Rekening
     }
 }
 
-// 5. Percobaan Exception Siswa
+// 4. Percobaan Exception Siswa
 try {
-    $siswa = new Siswa();
-    $siswa->setNilai(150);
-
-    echo "Nilai siswa: " . $siswa->getNilai() . "\n";
-
+    (new Siswa())->setNilai(150);
 } catch (NilaiTidakValidException $e) {
-    echo "Tertangkap: " . $e->getMessage() . "\n";
+    echo 'Tertangkap: ' . $e->getMessage();
 }
 
-// 6. Percobaan Exception Rekening
+echo "\n";
+
+// 5. Percobaan Exception Rekening
 try {
     $rekening = new Rekening(100000);
     $rekening->tarik(150000);
-
-    echo "Sisa saldo: Rp" . $rekening->getSaldo() . "\n";
-
+    echo "Sisa saldo: Rp" . $rekening->getSaldo();
 } catch (SaldoTidakCukupException $e) {
-    echo "Tertangkap: " . $e->getMessage() . "\n";
+    echo 'Tertangkap: ' . $e->getMessage();
 }
+
+?>
