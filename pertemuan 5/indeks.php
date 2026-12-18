@@ -1,9 +1,14 @@
+
 <?php
+
 declare(strict_types=1);
 
-// LAB 5 — Inheritance & overriding
+// LAB 5 — Inheritance & Overriding
 
-// CLASS INDUK
+// =====================================
+// CLASS INDUK: PEGAWAI
+// =====================================
+
 class Pegawai
 {
     public function __construct(
@@ -11,13 +16,11 @@ class Pegawai
         protected float $gajiPokok
     ) {}
 
-    // Method yang dapat dioverride oleh class anak
     public function hitungGaji(): float
     {
         return $this->gajiPokok;
     }
 
-    // Final: tidak boleh dioverride oleh class anak
     final public function info(): string
     {
         return $this->nama . ": Rp" .
@@ -25,7 +28,10 @@ class Pegawai
     }
 }
 
+// =====================================
 // CLASS GURU
+// =====================================
+
 class Guru extends Pegawai
 {
     public function __construct(
@@ -38,13 +44,15 @@ class Guru extends Pegawai
 
     public function hitungGaji(): float
     {
-        $tunjangan = $this->jamMengajar * 50000;
-
-        return parent::hitungGaji() + $tunjangan;
+        return parent::hitungGaji() +
+            ($this->jamMengajar * 50000);
     }
 }
 
+// =====================================
 // CLASS STAF
+// =====================================
+
 class Staf extends Pegawai
 {
     public function __construct(
@@ -57,28 +65,35 @@ class Staf extends Pegawai
 
     public function hitungGaji(): float
     {
-        return parent::hitungGaji() + $this->tunjangan;
+        return parent::hitungGaji() +
+            $this->tunjangan;
     }
 }
 
+// =====================================
 // CLASS HONORER
+// =====================================
+
 class Honorer extends Pegawai
 {
     public function __construct(
         string $nama,
-        private float $gajiPerJam,
+        float $gajiPerJam,
         private int $jamKerja
     ) {
-        parent::__construct($nama, 0);
+        parent::__construct($nama, $gajiPerJam);
     }
 
     public function hitungGaji(): float
     {
-        return $this->gajiPerJam * $this->jamKerja;
+        return $this->gajiPokok * $this->jamKerja;
     }
 }
 
+// =====================================
 // CLASS SEKOLAH (KOMPOSISI)
+// =====================================
+
 class Sekolah
 {
     private array $daftarPegawai = [];
@@ -98,33 +113,34 @@ class Sekolah
 
         return $total;
     }
-
-    public function tampilkanPegawai(): void
-    {
-        foreach ($this->daftarPegawai as $pegawai) {
-            echo $pegawai->info() . PHP_EOL;
-        }
-    }
 }
 
+// =====================================
 // PROGRAM UTAMA
+// =====================================
+
 $sekolah = new Sekolah();
 
 // Membuat objek pegawai
-$guru = new Guru("Pak Ade", 4000000, 24);
-$staf = new Staf("Pak putra", 3500000, 500000);
-$honorer = new Honorer("Pak ijul", 50000, 80);
+$guru = new Guru("Ade Putra", 4000000, 24);
+$staf = new Staf("Ade Putra", 3500000, 500000);
+$honorer = new Honorer("Ade Putra", 50000, 80);
 
 // Menambahkan pegawai ke sekolah
 $sekolah->tambahPegawai($guru);
 $sekolah->tambahPegawai($staf);
 $sekolah->tambahPegawai($honorer);
 
-// Menampilkan informasi pegawai
-echo "=== DAFTAR PEGAWAI SEKOLAH ===\n";
-$sekolah->tampilkanPegawai();
+// Menampilkan informasi
+echo "===== DATA PEGAWAI =====\n";
 
-// Menampilkan total gaji
-echo "--------------------------------\n";
+echo $guru->info() . "\n";
+echo $staf->info() . "\n";
+echo $honorer->info() . "\n";
+
+echo "----------------------------\n";
+
 echo "Total Gaji: Rp" .
-    number_format($sekolah->totalGaji(), 0, ',', '.') . PHP_EOL;
+    number_format($sekolah->totalGaji(), 0, ',', '.') . "\n";
+
+?>
