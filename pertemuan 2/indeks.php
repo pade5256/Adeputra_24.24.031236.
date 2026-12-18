@@ -1,156 +1,139 @@
 <?php
 
-// LAB 2 — Class, Object, Constructor
+// LAB 3 — Enkapsulasi
 
-// =====================================
-// CLASS MAHASISWA
-// =====================================
-
-class Mahasiswa
+class Rekening
 {
-    public string $nim;
-    public string $nama;
-    public string $prodi;
-    public float $ipk;
+    private string $nomor;
+    private string $pemilik;
+    private float $saldo = 0;
+    private array $riwayat = [];
 
     // Constructor
-    public function __construct(
-        string $nim,
-        string $nama,
-        string $prodi,
-        float $ipk
-    ) {
-        $this->nim = $nim;
-        $this->nama = $nama;
-        $this->prodi = $prodi;
-        $this->ipk = $ipk;
+    public function __construct(string $nomor, string $pemilik)
+    {
+        $this->nomor = $nomor;
+        $this->pemilik = $pemilik;
+        $this->saldo = 0;
     }
 
-    // Method info()
-    public function info(): string
+    // Setor uang
+    public function setor(float $jumlah): bool
     {
-        return "NIM: {$this->nim}\n"
-            . "Nama: {$this->nama}\n"
-            . "Prodi: {$this->prodi}\n"
-            . "IPK: {$this->ipk}\n";
-    }
-
-    // Method predikat()
-    public function predikat(): string
-    {
-        if ($this->ipk >= 3.51) {
-            return "Cumlaude";
-        } elseif ($this->ipk >= 3.01) {
-            return "Sangat Memuaskan";
-        } else {
-            return "Memuaskan";
+        if ($jumlah <= 0) {
+            return false;
         }
-    }
-}
 
+        $this->saldo += $jumlah;
 
-// =====================================
-// CLASS PRODUK
-// =====================================
+        $this->riwayat[] = "Setor: " . $jumlah;
 
-class Produk
-{
-    public string $nama;
-    public int $harga;
-    public int $stok;
-
-    // Constructor
-    public function __construct(
-        string $nama,
-        int $harga,
-        int $stok
-    ) {
-        $this->nama = $nama;
-        $this->harga = $harga;
-        $this->stok = $stok;
+        return true;
     }
 
-    // Method totalNilai()
-    public function totalNilai(): int
+    // Tarik uang
+    public function tarik(float $jumlah): bool
     {
-        return $this->harga * $this->stok;
+        if ($jumlah <= 0 || $jumlah > $this->saldo) {
+            return false;
+        }
+
+        $this->saldo -= $jumlah;
+
+        $this->riwayat[] = "Tarik: " . $jumlah;
+
+        return true;
+    }
+
+    // Transfer uang
+    public function transfer(Rekening $tujuan, float $jumlah): bool
+    {
+        if ($jumlah <= 0 || $jumlah > $this->saldo) {
+            return false;
+        }
+
+        if ($tujuan === $this) {
+            return false;
+        }
+
+        $this->saldo -= $jumlah;
+        $tujuan->saldo += $jumlah;
+
+        $this->riwayat[] = "Transfer keluar: " . $jumlah;
+        $tujuan->riwayat[] = "Transfer masuk: " . $jumlah;
+
+        return true;
+    }
+
+    // Mendapatkan saldo
+    public function getSaldo(): float
+    {
+        return $this->saldo;
+    }
+
+    // Mendapatkan riwayat transaksi
+    public function getRiwayat(): array
+    {
+        return $this->riwayat;
     }
 }
 
 
 // =====================================
-// MEMBUAT 3 OBJECT MAHASISWA
+// CLASS SISWA
 // =====================================
 
-$mahasiswa1 = new Mahasiswa(
-    "24.24.029897",
-    "Ade Putra",
-    "Pendidikan Teknologi Informasi",
-    3.75
-);
+class Siswa
+{
+    private int $nilai = 0;
 
-$mahasiswa2 = new Mahasiswa(
-    "24.24.028898",
-    "muhamad ijul",
-    "Pendidikan Teknologi Informasi",
-    3.40
-);
+    // Mengatur nilai
+    public function setNilai(int $nilai): bool
+    {
+        if ($nilai < 0 || $nilai > 100) {
+            return false;
+        }
 
-$mahasiswa3 = new Mahasiswa(
-    "24.24.024535",
-    "rahman budi speed",
-    "Pendidikan Teknologi Informasi",
-    2.90
-);
+        $this->nilai = $nilai;
 
+        return true;
+    }
 
-// =====================================
-// MENAMPILKAN DATA MAHASISWA
-// =====================================
-
-echo "===== DATA MAHASISWA =====\n\n";
-
-$daftarMahasiswa = [
-    $mahasiswa1,
-    $mahasiswa2,
-    $mahasiswa3
-];
-
-foreach ($daftarMahasiswa as $mahasiswa) {
-    echo $mahasiswa->info();
-    echo "Predikat: " . $mahasiswa->predikat();
-    echo "\n--------------------------\n";
+    // Mengambil nilai
+    public function getNilai(): int
+    {
+        return $this->nilai;
+    }
 }
 
 
 // =====================================
-// MEMBUAT OBJECT PRODUK
+// PENGUJIAN PROGRAM
 // =====================================
 
-$produk1 = new Produk("Laptop", 7500000, 5);
-$produk2 = new Produk("Keyboard", 250000, 10);
-$produk3 = new Produk("Mouse", 100000, 15);
+$a = new Rekening('001', 'Andi');
+$b = new Rekening('002', 'Budi');
 
+$a->setor(100000);
 
-// =====================================
-// MENAMPILKAN NILAI PRODUK
-// =====================================
+echo "Saldo Andi: " . $a->getSaldo() . "\n";
 
-echo "\n===== DATA PRODUK =====\n\n";
+$a->tarik(20000);
 
-$daftarProduk = [
-    $produk1,
-    $produk2,
-    $produk3
-];
+echo "Saldo setelah tarik: " . $a->getSaldo() . "\n";
 
-foreach ($daftarProduk as $produk) {
-    echo "Nama Produk: {$produk->nama}\n";
-    echo "Harga: Rp " . number_format($produk->harga, 0, ',', '.') . "\n";
-    echo "Stok: {$produk->stok}\n";
-    echo "Total Nilai: Rp "
-        . number_format($produk->totalNilai(), 0, ',', '.') . "\n";
-    echo "--------------------------\n";
-}
+$a->transfer($b, 30000);
+
+echo "Saldo Andi: " . $a->getSaldo() . "\n";
+echo "Saldo Budi: " . $b->getSaldo() . "\n";
+
+// Pengujian siswa
+$siswa = new Siswa();
+
+$siswa->setNilai(90);
+
+echo "Nilai siswa: " . $siswa->getNilai() . "\n";
 
 ?>
+
+
