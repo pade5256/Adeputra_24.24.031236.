@@ -1,5 +1,11 @@
+
 <?php
-// LAB 7 — Trait Timestampable
+
+// LAB 7 — Trait
+
+// =====================================
+// TRAIT TIMESTAMPABLE
+// =====================================
 
 trait Timestampable
 {
@@ -16,38 +22,46 @@ trait Timestampable
     }
 }
 
+// =====================================
+// CLASS BUKU
+// =====================================
+
 class Buku
 {
     use Timestampable;
 
-    public function __construct(public string $judul)
+    public function __construct(string $judul)
     {
         $this->touch();
     }
 }
+
+// =====================================
+// CLASS ANGGOTA
+// =====================================
 
 class Anggota
 {
     use Timestampable;
 
-    public function __construct(public string $nama)
+    public function __construct(string $nama)
     {
         $this->touch();
     }
 }
 
-// Membuat objek Buku
-$buku = new Buku("3726 mdpl");
+// =====================================
+// PROGRAM UTAMA
+// =====================================
 
-// Membuat objek Anggota
-$anggota = new Anggota("nurwina sari");
+$buku = new Buku("3726 mdpl");
+$anggota = new Anggota("Ade Putra");
 
 // Menampilkan hasil
-echo "=== DATA BUKU ===\n";
-echo "Judul: " . $buku->judul . "\n";
-echo "Dibuat: " . $buku->getCreatedAt() . "\n\n";
+echo "===== DATA BUKU =====\n";
+echo "Dibuat: " . $buku->getCreatedAt() . "\n";
 
-echo "=== DATA ANGGOTA ===\n";
-echo "Nama: " . $anggota->nama . "\n";
+echo "\n===== DATA ANGGOTA =====\n";
 echo "Dibuat: " . $anggota->getCreatedAt() . "\n";
+
 ?>
