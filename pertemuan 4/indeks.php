@@ -1,186 +1,95 @@
+
 <?php
 
-// LAB 3 — ENKAPSULASI
+declare(strict_types=1);
+
+// LAB 4 — Static, const, fitur PHP 8
 
 // =====================================
-// CLASS REKENING
+// CLASS MAHASISWA
 // =====================================
 
-class Rekening
+class Mahasiswa
 {
-    private string $nomor;
-    private string $pemilik;
-    private float $saldo = 0;
-    private array $riwayat = [];
+    public const BATAS_SKS = 24;
 
-    // Constructor
-    public function __construct(string $nomor, string $pemilik)
-    {
-        $this->nomor = $nomor;
-        $this->pemilik = $pemilik;
+    private static int $jumlah = 0;
+
+    public function __construct(
+        public readonly string $nim,
+        public string $nama
+    ) {
+        self::$jumlah++;
     }
 
-    // Method setor
-    public function setor(float $jumlah): bool
+    public static function getJumlah(): int
     {
-        if ($jumlah <= 0) {
-            return false;
-        }
-
-        $this->saldo += $jumlah;
-
-        $this->riwayat[] = "Setor: Rp " .
-            number_format($jumlah, 0, ',', '.');
-
-        return true;
-    }
-
-    // Method tarik
-    public function tarik(float $jumlah): bool
-    {
-        if ($jumlah <= 0 || $jumlah > $this->saldo) {
-            return false;
-        }
-
-        $this->saldo -= $jumlah;
-
-        $this->riwayat[] = "Tarik: Rp " .
-            number_format($jumlah, 0, ',', '.');
-
-        return true;
-    }
-
-    // Method transfer
-    public function transfer(
-        Rekening $tujuan,
-        float $jumlah
-    ): bool {
-        if ($jumlah <= 0 || $jumlah > $this->saldo) {
-            return false;
-        }
-
-        $this->saldo -= $jumlah;
-        $tujuan->saldo += $jumlah;
-
-        $this->riwayat[] = "Transfer ke rekening " .
-            $tujuan->nomor . ": Rp " .
-            number_format($jumlah, 0, ',', '.');
-
-        $tujuan->riwayat[] = "Transfer dari rekening " .
-            $this->nomor . ": Rp " .
-            number_format($jumlah, 0, ',', '.');
-
-        return true;
-    }
-
-    // Getter saldo
-    public function getSaldo(): float
-    {
-        return $this->saldo;
-    }
-
-    // Getter riwayat
-    public function getRiwayat(): array
-    {
-        return $this->riwayat;
-    }
-
-    // Getter nomor
-    public function getNomor(): string
-    {
-        return $this->nomor;
-    }
-
-    // Getter pemilik
-    public function getPemilik(): string
-    {
-        return $this->pemilik;
+        return self::$jumlah;
     }
 }
 
 
 // =====================================
-// CLASS SISWA
+// ENUM SEMESTER
 // =====================================
 
-class Siswa
+enum Semester: string
 {
-    private int $nilai = 0;
+    case Ganjil = 'ganjil';
+    case Genap = 'genap';
+}
 
-    // Setter nilai dengan validasi
-    public function setNilai(int $nilai): void
+
+// =====================================
+// ENUM PREDIKAT
+// =====================================
+
+enum Predikat
+{
+    case Cumlaude;
+    case SangatMemuaskan;
+    case Memuaskan;
+
+    public function label(): string
     {
-        if ($nilai < 0 || $nilai > 100) {
-            echo "Nilai harus berada di antara 0-100!\n";
-            return;
-        }
-
-        $this->nilai = $nilai;
-    }
-
-    // Getter nilai
-    public function getNilai(): int
-    {
-        return $this->nilai;
+        return match ($this) {
+            self::Cumlaude => 'Cumlaude',
+            self::SangatMemuaskan => 'Sangat Memuaskan',
+            self::Memuaskan => 'Memuaskan',
+        };
     }
 }
 
 
 // =====================================
-// PENGUJIAN REKENING
+// PENGUJIAN PROGRAM
 // =====================================
 
-echo "===== DATA REKENING =====\n";
+$m1 = new Mahasiswa("001", "Ade Putra");
+$m2 = new Mahasiswa("002", "Andi");
+$m3 = new Mahasiswa("003", "Budi");
 
-$a = new Rekening("001", "Ade");
-$b = new Rekening("002", "Putra");
+echo "===== DATA MAHASISWA =====\n";
 
-$a->setor(100000);
-$a->setor(50000);
-$a->tarik(20000);
-$a->transfer($b, 30000);
+echo "NIM: " . $m1->nim . "\n";
+echo "Nama: " . $m1->nama . "\n";
 
-echo "Pemilik: " . $a->getPemilik() . "\n";
-echo "Nomor: " . $a->getNomor() . "\n";
-echo "Saldo Andi: Rp " .
-    number_format($a->getSaldo(), 0, ',', '.') . "\n";
+echo "Batas SKS: " . Mahasiswa::BATAS_SKS . "\n";
 
-echo "Saldo Budi: Rp " .
-    number_format($b->getSaldo(), 0, ',', '.') . "\n";
+echo "Jumlah Mahasiswa: " .
+    Mahasiswa::getJumlah() . "\n";
 
-echo "\nRiwayat Transaksi Andi:\n";
+echo "\n===== SEMESTER =====\n";
 
-foreach ($a->getRiwayat() as $transaksi) {
-    echo "- " . $transaksi . "\n";
-}
+$semester = Semester::Ganjil;
 
+echo "Semester: " . $semester->value . "\n";
 
-// =====================================
-// PENGUJIAN SISWA
-// =====================================
+echo "\n===== PREDIKAT =====\n";
 
-echo "\n===== DATA NILAI SISWA =====\n";
+$predikat = Predikat::Cumlaude;
 
-$s = new Siswa();
-
-$s->setNilai(85);
-
-echo "Nilai siswa: " . $s->getNilai() . "\n";
-
-// Contoh nilai tidak valid
-$s->setNilai(150);
-
-echo "Nilai setelah validasi: " . $s->getNilai() . "\n";
-
-
-// =====================================
-// CONTOH AKSES ILEGAL
-// =====================================
-
-// Contoh 1: Tidak boleh mengakses saldo secara langsung
-// echo $a->saldo;
-
-// Contoh 2: Tidak boleh mengubah nilai secara langsung
-// $s->nilai = 150;
+echo "Predikat: " . $predikat->label() . "\n";
 
 ?>
+
