@@ -1,4 +1,3 @@
-
 <?php
 
 // LAB 9 — Exception
